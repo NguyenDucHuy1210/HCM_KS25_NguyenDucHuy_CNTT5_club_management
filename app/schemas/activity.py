@@ -25,13 +25,13 @@ class ActivityUpdate(BaseModel):
 
 
 class ActivityResponse(ActivityBase):
-    model_config = ConfigDict(from_attributes=True)
 
     id: int
     club_id: int
     assignee_id: int | None
     status: enum_status
     created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
 
 
 class ActivityListResponse(BaseModel):
@@ -47,18 +47,17 @@ class CommentCreate(BaseModel):
 
 
 class CommentResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
 
     id: int
     activity_id: int
     user_id: int
     content: str
     created_at: datetime
+    model_config = ConfigDict(from_attributes=True)
 
 
 
 class AttachmentResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
 
     id: int
     activity_id: int
@@ -67,3 +66,4 @@ class AttachmentResponse(BaseModel):
     content_type: str
     size_bytes: int
     created_at: datetime
+    model_config = ConfigDict(from_attributes=True)

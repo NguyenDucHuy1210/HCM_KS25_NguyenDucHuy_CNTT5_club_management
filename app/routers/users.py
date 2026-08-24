@@ -23,18 +23,23 @@ def get_me(current_user: Users = Depends(get_current_user)):
 @router.get("/")
 def get_all_users(name: str | None = None,email: str | None = None,status: bool | None = None,db: Session = Depends(get_db), current_admin: Users = Depends(get_current_admin)):
 
-
     if current_admin is None:
 
-        return ForbiddenException("Chỉ Admin mới truy cập được chức năng!")
+        raise ForbiddenException("Chỉ Admin mới truy cập được chức năng!")
 
-    lists = get_users(db=db, name=name, email=email, status=status)
+    lists = get_users(db, name, email, status)
 
     if lists == []:
 
-        return NotFoundException("Không tìm thấy tài khoảng!")
+        raise NotFoundException("Không tìm thấy tài khoản!")
 
-    return lists
-    
-    
+    return [
+        {
+            "id": user.id,
+            "email": user.email,
+            "full_name": user.full_name,
+            "role": user.role
+        }
+        for user in lists
+    ]
     

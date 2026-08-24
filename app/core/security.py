@@ -9,6 +9,7 @@ def hash_password(password: str) -> str:
     return hashed.decode("utf-8")
 
 def verify_password(password: str, hashed_password: str) -> bool:
+    
     return bcrypt.checkpw(password.encode("utf-8"),hashed_password.encode("utf-8"))
 
 def create_access_token(data: dict) -> str:
@@ -23,11 +24,7 @@ def create_access_token(data: dict) -> str:
 
 def decode_access_token(token: str) -> dict:
     try:
-        payload = jwt.decode(
-            token,
-            settings.SECRET_KEY,
-            algorithms=[settings.JWT_ALGORITHM]
-        )
+        payload = jwt.decode(token,settings.SECRET_KEY,algorithms=[settings.JWT_ALGORITHM])
 
         return payload
 

@@ -15,12 +15,12 @@ class ClubUpdate(BaseModel):
     description: str | None = Field(default=None, max_length=5000)
 
 class ClubResponse(ClubBase):
-    model_config = ConfigDict(from_attributes=True)
 
     id: int
     owner_id: int
     created_at: datetime
     member_count: int | None = None
+    model_config = ConfigDict(from_attributes=True)
 
 class ClubListResponse(BaseModel):
     total: int
@@ -33,7 +33,6 @@ class ClubMemberAdd(BaseModel):
     role: enum_role = enum_role
 
 class ClubMemberResponse(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
 
     id: int
     club_id: int
@@ -41,3 +40,4 @@ class ClubMemberResponse(BaseModel):
     role: enum_role
     joined_at: datetime
     user: UserResponse | None = None
+    model_config = ConfigDict(from_attributes=True)

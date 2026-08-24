@@ -1,14 +1,11 @@
-from fastapi import Depends, Request
+from fastapi import Depends
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from sqlalchemy.orm import Session
-
+from app.models.user import *
 from app.core.security import decode_access_token
 from app.db.database import get_db
 from app.models.user import Users
 from app.utils.exceptions import *
-
-security = HTTPBearer(auto_error=False)
-
 
 security = HTTPBearer(auto_error=False)
 
@@ -34,6 +31,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
 
     try:
         user_id = int(user_id)
+        
     except (ValueError, TypeError):
         raise UnauthorizedException("sub trong token không hợp lệ")
 
@@ -44,3 +42,9 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
 
     return current_user
 
+def get_current_admin(current_user: Users = Depends(get_current_user)):
+
+    if current_user.role != enum_role.ADMIN:
+        return None
+    
+    return current_user

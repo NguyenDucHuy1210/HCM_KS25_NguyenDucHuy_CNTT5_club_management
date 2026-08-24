@@ -1,22 +1,19 @@
 from sqlalchemy.orm import Session
-
 from app.core.security import *
 from app.models.user import Users
-from app.schemas.user import UserCreate
 from app.utils.exceptions import *
 
 
-def register(db: Session, payload: UserCreate) -> Users:
-    check_email = db.query(Users).filter(Users.email == payload.email).first()
+def register(db: Session, email: str, full_name: str, password: str) -> Users:
+    check_email = db.query(Users).filter(Users.email == email).first()
 
     if check_email is not None:
         raise BadRequestException("Email đã tồn tại!")
 
     user = Users(
-        email=payload.email,
-        full_name=payload.full_name,
-        password_hash=hash_password(payload.password),
-    )
+        email=email,
+        full_name=full_name,
+        password_hash=hash_password(password))
 
     db.add(user)
     db.commit()
@@ -26,6 +23,7 @@ def register(db: Session, payload: UserCreate) -> Users:
 
 
 def login(email: str, password: str, db: Session):
+    
     user = db.query(Users).filter(Users.email == email).first()
 
     if user is None:
@@ -45,4 +43,4 @@ def login(email: str, password: str, db: Session):
         }
     )
 
-    return {"access_token": access_token,}
+    return {"access_token": access_token}
