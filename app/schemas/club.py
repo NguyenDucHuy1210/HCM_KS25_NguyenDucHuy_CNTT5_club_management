@@ -30,7 +30,7 @@ class ClubListResponse(BaseModel):
 
 class ClubMemberAdd(BaseModel):
     user_id: int
-    role: enum_role = enum_role
+    role: enum_role = enum_role.MEMBER
 
 class ClubMemberResponse(BaseModel):
 
