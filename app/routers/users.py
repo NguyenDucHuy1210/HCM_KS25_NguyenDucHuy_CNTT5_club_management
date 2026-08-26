@@ -1,4 +1,4 @@
-from fastapi import APIRouter, status, Depends
+from fastapi import APIRouter, status, Depends,HTTPException
 from app.db.database import get_db
 from sqlalchemy.orm import Session
 from sqlalchemy import text
@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 router = APIRouter(prefix="/users",tags=["Users"])
 
 
-@router.get("/me",status_code=status.HTTP_200_OK)
+@router.get("/me",summary="trả thông tin người dùng hiện tại", status_code=status.HTTP_200_OK)
 def get_me(request: Request, current_user: Users = Depends(get_current_user)):
 
     data = {
@@ -29,7 +29,7 @@ def get_me(request: Request, current_user: Users = Depends(get_current_user)):
         timestamp=datetime.now(timezone.utc).isoformat()
     )
 
-@router.get("/")
+@router.get("/",summary="trả thông tin người dùng hiện tại chỉ admin",status_code=status.HTTP_200_OK)
 def get_all_users(request: Request, name: str | None = None,email: str | None = None,status: bool | None = None,db: Session = Depends(get_db), current_admin: Users = Depends(get_current_admin)):
 
     if current_admin is None:

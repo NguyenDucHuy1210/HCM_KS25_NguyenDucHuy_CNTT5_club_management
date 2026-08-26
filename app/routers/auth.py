@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 router = APIRouter(prefix="/auth", tags= ["Auth"])
 
-@router.post("/register", status_code=status.HTTP_201_CREATED)
+@router.post("/register",summary="tạo tài khoảng" ,status_code=status.HTTP_201_CREATED)
 def post_register(request: Request, email: EmailStr = Form(...), password: str = Form(...), full_name: str = Form(...), db: Session = Depends(get_db)):
     user = register(db, str(email), full_name, password)
     data = {
@@ -32,7 +32,7 @@ def post_register(request: Request, email: EmailStr = Form(...), password: str =
         timestamp=datetime.now(timezone.utc).isoformat()
     )
     
-@router.post("/login", status_code=status.HTTP_200_OK)
+@router.post("/login", summary="đăng nhập tài khoảng" ,status_code=status.HTTP_200_OK)
 def post_login(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
 
     data = login(email,password,db)
