@@ -17,7 +17,6 @@ class Settings(BaseSettings):
     allowed_origins: List[str] = [] 
 
     @property
-    # @staticmethod
     def DATABASE_URL(self) -> str:
         return (
             f"{self.DB_DRIVER}://{self.DB_USERNAME}:{self.DB_PASSWORD}"
