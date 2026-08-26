@@ -12,7 +12,7 @@ from app.utils.response import response
 from fastapi import Request
 from datetime import datetime, timezone
 
-router = APIRouter(prefix="/auth")
+router = APIRouter(prefix="/auth", tags= ["Auth"])
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def post_register(request: Request, email: EmailStr = Form(...), password: str = Form(...), full_name: str = Form(...), db: Session = Depends(get_db)):

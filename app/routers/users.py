@@ -9,7 +9,7 @@ from app.services.users import *
 from app.utils.response import response
 from fastapi import Request
 from datetime import datetime, timezone
-router = APIRouter(prefix="/users")
+router = APIRouter(prefix="/users",tags=["Users"])
 
 
 @router.get("/me",status_code=status.HTTP_200_OK)

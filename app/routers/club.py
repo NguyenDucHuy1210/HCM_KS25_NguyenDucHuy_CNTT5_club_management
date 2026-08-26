@@ -11,7 +11,7 @@ from app.services.club import *
 from app.utils.response import response
 from fastapi import Request
 from datetime import datetime, timezone
-router = APIRouter(prefix="/clubs")
+router = APIRouter(prefix="/clubs", tags= ["Clubs"])
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def post_club(request: Request, name : str = Form(...), description: str = Form(...), db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):

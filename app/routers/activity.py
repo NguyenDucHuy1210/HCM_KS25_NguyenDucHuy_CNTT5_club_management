@@ -10,7 +10,7 @@ from app.services.activity import *
 from fastapi import Request
 from datetime import datetime, timezone
 
-router = APIRouter(prefix="/activity")
+router = APIRouter(prefix="/activity", tags= ["Activity"])
 
 @router.post("/clubs/{club_id}/activities",status_code=status.HTTP_201_CREATED)
 def post_activities(request: Request, club_id: int,title: str = Form(...),description: str | None = Form(None),due_date: str | None = Form(None),priority: enum_priority = Form(...),assignee_id: int | None = Form(None),db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):

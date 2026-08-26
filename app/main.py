@@ -19,9 +19,9 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI()
 
 app.include_router(auth.router)
-app.include_router(activity.router)
-app.include_router(club.router)
 app.include_router(users.router)
+app.include_router(club.router)
+app.include_router(activity.router)
 
 
 @app.exception_handler(AppException)
@@ -75,7 +75,7 @@ async def generic_exception_handler(
     )
 
 
-@app.get("/health-checking")
+@app.get("/health-checking", tags=["Health"])
 def get_health():
 
     return {"message": "API chạy thành công !"}
