@@ -7,11 +7,13 @@ from app.routers.auth import *
 from app.dependencies.security import *
 from app.services.users import *
 from app.utils.response import response
+from fastapi import Request
+from datetime import datetime, timezone
 router = APIRouter(prefix="/users")
 
 
 @router.get("/me",status_code=status.HTTP_200_OK)
-def get_me(current_user: Users = Depends(get_current_user)):
+def get_me(request: Request, current_user: Users = Depends(get_current_user)):
 
     data = {
         "id": current_user.id,
@@ -22,11 +24,13 @@ def get_me(current_user: Users = Depends(get_current_user)):
     return response(
         status_code=200,
         message="Lấy thông tin tài khoản thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 @router.get("/")
-def get_all_users(name: str | None = None,email: str | None = None,status: bool | None = None,db: Session = Depends(get_db), current_admin: Users = Depends(get_current_admin)):
+def get_all_users(request: Request, name: str | None = None,email: str | None = None,status: bool | None = None,db: Session = Depends(get_db), current_admin: Users = Depends(get_current_admin)):
 
     if current_admin is None:
         raise ForbiddenException("Chỉ Admin mới truy cập được chức năng!")
@@ -48,6 +52,8 @@ def get_all_users(name: str | None = None,email: str | None = None,status: bool 
     return response(
         status_code=200,
         message="Lấy danh sách tài khoản thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
     

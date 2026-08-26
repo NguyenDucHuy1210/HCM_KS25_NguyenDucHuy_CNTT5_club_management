@@ -9,10 +9,13 @@ from app.schemas.user import *
 from app.core.security import *
 from app.services.auth import *
 from app.utils.response import response
+from fastapi import Request
+from datetime import datetime, timezone
+
 router = APIRouter(prefix="/auth")
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
-def post_register(email: EmailStr = Form(...), password: str = Form(...), full_name: str = Form(...), db: Session = Depends(get_db)):
+def post_register(request: Request, email: EmailStr = Form(...), password: str = Form(...), full_name: str = Form(...), db: Session = Depends(get_db)):
     user = register(db, str(email), full_name, password)
     data = {
         "id": user.id,
@@ -24,16 +27,20 @@ def post_register(email: EmailStr = Form(...), password: str = Form(...), full_n
     return response(
         status_code=201,
         message="Đăng ký tài khoản thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
     
 @router.post("/login", status_code=status.HTTP_200_OK)
-def post_login(email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
+def post_login(request: Request, email: str = Form(...), password: str = Form(...), db: Session = Depends(get_db)):
 
     data = login(email,password,db)
 
     return response(
         status_code=200,
         message="Đăng nhập thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     ) 

@@ -9,10 +9,12 @@ from app.routers.auth import *
 from app.dependencies.security import *
 from app.services.club import *
 from app.utils.response import response
+from fastapi import Request
+from datetime import datetime, timezone
 router = APIRouter(prefix="/clubs")
 
 @router.post("/", status_code=status.HTTP_201_CREATED)
-def post_club(name : str = Form(...), description: str = Form(...), db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):
+def post_club(request: Request, name : str = Form(...), description: str = Form(...), db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):
 
     club = create_clubs(name, description, db, current_user)
     data = {
@@ -23,12 +25,14 @@ def post_club(name : str = Form(...), description: str = Form(...), db: Session 
     return response(
         status_code=201,
         message="Tạo câu lạc bộ thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 
 @router.get("/", status_code=status.HTTP_200_OK)
-def get_clubs(name: str | None = None, db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):
+def get_clubs(request: Request, name: str | None = None, db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):
 
     lists = print_clubs(db, current_user, name)
     
@@ -37,6 +41,7 @@ def get_clubs(name: str | None = None, db: Session = Depends(get_db), current_us
 
     data = [
         {
+            "id": club.id,
             "name": club.name,
             "description": club.description
         }for club in lists]
@@ -44,94 +49,108 @@ def get_clubs(name: str | None = None, db: Session = Depends(get_db), current_us
     return response(
         status_code=200,
         message="Lấy danh sách câu lạc bộ thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 
 @router.get("/{id}", status_code=status.HTTP_200_OK)
-def get_club_id(db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):
+def get_club_id(request: Request,club_id: int, db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):
 
-    lists = print_clubs_id(db, current_user)
+    club  = print_clubs_id(club_id, db, current_user)
 
-    if lists == []:
+    if club  == []:
         raise NotFoundException("Không tìm thấy câu lạc bộ!")
 
-    data = [
-        {
+    data = {   
+            "id": club.id,
             "name": club.name,
-            "description": club.description
-        }for club in lists]
+            "description": club.description}
+        
 
     return response(
         status_code=200,
         message="Lấy thông tin câu lạc bộ thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 
 @router.put("/{club_id}",status_code=status.HTTP_200_OK)
-def put_club(club_id: int, name: str = Form(...), description: str | None = Form(None),db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
+def put_club(request: Request, club_id: int, name: str = Form(...), description: str | None = Form(None),db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
 
     data = put_club_id(club_id,name,description,db,current_user)
 
     return response(
         status_code=200,
         message="Cập nhật câu lạc bộ thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 
 
 @router.patch("/{club_id}",status_code=status.HTTP_200_OK)
-def patch_club(club_id: int, name: str = Form(...), description: str | None = Form(None),db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
+def patch_club(request: Request, club_id: int, name: str = Form(...), description: str | None = Form(None),db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
 
     data = patch_clubs_id(club_id,name,description,db,current_user)
 
     return response(
         status_code=200,
         message="Cập nhật câu lạc bộ thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 
 
 @router.delete("/{club_id}",status_code=status.HTTP_200_OK)
-def delete_club_api(club_id: int,db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
+def delete_club_api(request: Request, club_id: int,db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
 
     data = delete_club(club_id,db,current_user)
 
     return response(
         status_code=200,
         message="Xóa câu lạc bộ thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 
 @router.post("/{club_id}/members",status_code=status.HTTP_201_CREATED)
-def add_club_member(club_id: int, user_id: int = Form(...), db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
+def add_club_member(request: Request, club_id: int, user_id: int = Form(...), db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
 
     data = add_member(club_id,user_id,db,current_user)
     
     return response(
         status_code=201,
         message="Thêm thành viên thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 @router.delete("/{id}/members/{user_id}",status_code=status.HTTP_200_OK)
-def del_member_club(club_id: int, user_id: int, db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):
+def del_member_club(request: Request, club_id: int, user_id: int, db: Session = Depends(get_db), current_user: Users = Depends(get_current_user)):
 
     data = delete_member(club_id, user_id, db, current_user)
 
     return response(
         status_code=200,
         message="Xóa thành viên thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )
 
 
 @router.get("/{club_id}/members", status_code=status.HTTP_200_OK)
-def get_club_members_api(club_id: int,db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
+def get_club_members_api(request: Request, club_id: int,db: Session = Depends(get_db),current_user: Users = Depends(get_current_user)):
 
     members = get_club_members(club_id, db, current_user)
 
@@ -147,5 +166,7 @@ def get_club_members_api(club_id: int,db: Session = Depends(get_db),current_user
     return response(
         status_code=200,
         message="Lấy danh sách thành viên thành công!",
-        data=data
+        data=data,
+        path=request.url.path,
+        timestamp=datetime.now(timezone.utc).isoformat()
     )

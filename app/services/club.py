@@ -43,10 +43,18 @@ def print_clubs(db: Session, current_user: Users, name: str | None = None):
     return query.all()
 
 
-def print_clubs_id(db: Session, current_user: Users):
-    query = db.query(Clubs).join(Club_Members, Club_Members.club_id == Clubs.id).filter(Club_Members.user_id == current_user.id)
+def print_clubs_id(club_id: int, db: Session, current_user: Users):
+    club = db.query(Clubs).filter(Clubs.id == club_id).first()
 
-    return query.all()
+    if club is None:
+        raise NotFoundException("Không tìm thấy câu lạc bộ!")
+
+    member = (db.query(Club_Members).filter(Club_Members.club_id == club_id,Club_Members.user_id == current_user.id).first())
+
+    if member is None:
+        raise ForbiddenException("Bạn không phải thành viên của câu lạc bộ!")
+
+    return club
 
 def put_club_id(club_id: int,name: str,description: str,db: Session, current_user: Users):
 
