@@ -6,25 +6,29 @@ from app.models.user import *
 from app.routers.auth import *
 from app.dependencies.security import *
 from app.services.users import *
-
+from app.utils.response import response
 router = APIRouter(prefix="/users")
 
 
 @router.get("/me",status_code=status.HTTP_200_OK)
 def get_me(current_user: Users = Depends(get_current_user)):
 
-    return {
+    data = {
         "id": current_user.id,
         "email": current_user.email,
         "full_name": current_user.full_name,
-        "role": current_user.role
-    }
+        "role": current_user.role}
+
+    return response(
+        status_code=200,
+        message="Lấy thông tin tài khoản thành công!",
+        data=data
+    )
 
 @router.get("/")
 def get_all_users(name: str | None = None,email: str | None = None,status: bool | None = None,db: Session = Depends(get_db), current_admin: Users = Depends(get_current_admin)):
 
     if current_admin is None:
-
         raise ForbiddenException("Chỉ Admin mới truy cập được chức năng!")
 
     lists = get_users(db, name, email, status)
@@ -33,13 +37,17 @@ def get_all_users(name: str | None = None,email: str | None = None,status: bool 
 
         raise NotFoundException("Không tìm thấy tài khoản!")
 
-    return [
+    data = [
         {
             "id": user.id,
             "email": user.email,
             "full_name": user.full_name,
             "role": user.role
-        }
-        for user in lists
-    ]
+        }for user in lists]
+
+    return response(
+        status_code=200,
+        message="Lấy danh sách tài khoản thành công!",
+        data=data
+    )
     

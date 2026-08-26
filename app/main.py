@@ -29,7 +29,7 @@ async def app_exception_handler(request: Request, exc: AppException):
 
     return JSONResponse(
         status_code=exc.status_code,
-        content=error_response(
+        content=response(
             status_code=exc.status_code,
             message=exc.message,
             error=exc.__class__.__name__,
@@ -47,7 +47,7 @@ async def validation_exception_handler(
 
     return JSONResponse(
         status_code=422,
-        content=error_response(
+        content=response(
             status_code=422,
             message="Lỗi xác thực",
             error="RequestValidationError",
@@ -65,7 +65,7 @@ async def generic_exception_handler(
 
     return JSONResponse(
         status_code=500,
-        content=error_response(
+        content=response(
             status_code=500,
             message="Lỗi máy chủ nội bộ",
             error="InternalServerError",
@@ -78,6 +78,4 @@ async def generic_exception_handler(
 @app.get("/health-checking")
 def get_health():
 
-    return {
-        "message": "API chạy thành công !"
-    }
+    return {"message": "API chạy thành công !"}

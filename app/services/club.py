@@ -5,7 +5,7 @@ from app.utils.exceptions import *
 from app.dependencies.security import *
 from app.schemas.club import *
 from app.models.club import *
-
+from app.models.activity import *
 
 def create_clubs(name: str, description: str, db: Session, current_user: Users):
 
@@ -100,6 +100,8 @@ def delete_club(club_id: int, db: Session, current_user: Users):
     if owner is None:
         raise ForbiddenException("Chỉ OWNER mới được xóa câu lạc bộ!")
 
+    db.query(Club_Activities).filter(Club_Activities.club_id == club_id).delete(synchronize_session=False)
+
     db.query(Club_Members).filter(Club_Members.club_id == club_id).delete(synchronize_session=False)
 
     db.delete(club)
@@ -175,6 +177,7 @@ def get_club_members(club_id: int,db: Session,current_user: Users):
 
     if club is None:
         raise NotFoundException("Không tìm thấy câu lạc bộ!")
+    
     current_member = db.query(Club_Members).filter(Club_Members.club_id == club_id,Club_Members.user_id == current_user.id).first()
 
     if current_member is None:
@@ -183,3 +186,5 @@ def get_club_members(club_id: int,db: Session,current_user: Users):
     members = db.query(Club_Members).filter(Club_Members.club_id == club_id).all()
 
     return members
+
+    

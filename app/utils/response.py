@@ -3,7 +3,7 @@ from typing import Any
 from pydantic import BaseModel
 
 
-class ErrorResponse(BaseModel):
+class Response(BaseModel):
     status_code: int
     message: str
     data: Any = None
@@ -12,7 +12,7 @@ class ErrorResponse(BaseModel):
     timestamp: str | None = None
 
 
-def error_response(
+def response(
     status_code: int,
     message: str,
     data: Any = None,
@@ -20,7 +20,7 @@ def error_response(
     path: str | None = None,
     timestamp: str | None = None) -> dict[str, Any]:
 
-    return ErrorResponse(
+    return Response(
         status_code=status_code,
         message=message,
         data=data,

@@ -4,20 +4,22 @@ from app.models.activity import enum_priority, enum_status
 
 
 class ActivityBase(BaseModel):
-    title: str = Field(min_length=1, max_length=255)
-    description: str | None = Field(default=None, max_length=5000)
+
+    title: str = Field(min_length=1,max_length=255)
+    description: str | None = Field(default=None,max_length=5000)
     due_date: datetime | None = None
-    priority: enum_priority = enum_priority.MEDIUM
+    priority: enum_priority
 
 
 class ActivityCreate(ActivityBase):
+
     assignee_id: int | None = None
 
 
 class ActivityUpdate(BaseModel):
 
-    title: str | None = Field(default=None, min_length=1, max_length=255)
-    description: str | None = Field(default=None, max_length=5000)
+    title: str | None = Field(default=None,min_length=1,max_length=255)
+    description: str | None = Field(default=None,max_length=5000)
     due_date: datetime | None = None
     priority: enum_priority | None = None
     status: enum_status | None = None
@@ -41,9 +43,9 @@ class ActivityListResponse(BaseModel):
     items: list[ActivityResponse]
 
 
-
 class CommentCreate(BaseModel):
-    content: str = Field(min_length=1, max_length=3000)
+
+    content: str = Field(min_length=1,max_length=3000)
 
 
 class CommentResponse(BaseModel):
@@ -54,7 +56,6 @@ class CommentResponse(BaseModel):
     content: str
     created_at: datetime
     model_config = ConfigDict(from_attributes=True)
-
 
 
 class AttachmentResponse(BaseModel):
